@@ -75,7 +75,7 @@ function Sidebar({ tab, setTab, user, onLogout }) {
   const userClassNum = parseInt((user.class || '5').toString().replace(/\D/g, '')) || 5
   const isUpperClass = userClassNum >= 9
   return (
-    <aside className="w-56 bg-white border-r border-gray-100 flex flex-col shadow-sm min-h-screen flex-shrink-0">
+    <aside className="hidden lg:flex w-56 bg-white border-r border-gray-100 flex-col shadow-sm min-h-screen flex-shrink-0">
       {/* Logo */}
       <div className="px-4 py-5 border-b border-gray-100">
         <div className="flex items-center gap-2">
@@ -125,6 +125,32 @@ function Sidebar({ tab, setTab, user, onLogout }) {
   )
 }
 
+/* ── Mobile Bottom Nav ──────────────────────────────────────────────────── */
+function BottomNav({ tab, setTab, user }) {
+  const userClassNum = parseInt((user.class || '5').toString().replace(/\D/g, '')) || 5
+  const isUpperClass = userClassNum >= 9
+  const items = [
+    { label: 'Home',     icon: '🏠', tab: 'Home'    },
+    { label: isUpperClass ? 'Topics' : 'Learning', icon: isUpperClass ? '📋' : '📚', tab: 'Islands' },
+    { label: 'Quiz',     icon: '🧠', tab: 'Quiz'    },
+    { label: 'Progress', icon: '📈', tab: 'Progress'},
+    { label: 'Store',    icon: '🛍️', tab: 'Store'   },
+  ]
+  return (
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-100 shadow-lg flex">
+      {items.map(item => (
+        <button key={item.tab} onClick={() => setTab(item.tab)}
+          className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 transition-colors ${
+            tab === item.tab ? 'text-brand-orange' : 'text-gray-400'
+          }`}>
+          <span className="text-xl leading-none">{item.icon}</span>
+          <span className="text-[10px] font-bold leading-none">{item.label}</span>
+        </button>
+      ))}
+    </nav>
+  )
+}
+
 /* ── Home Tab ────────────────────────────────────────────────────────────── */
 function HomeTab({ user, coins, streak, badges, setTab, goToLearning, userClass, getProgressPct }) {
   const pending = ASSIGNMENTS.filter(a => a.status === 'pending')
@@ -146,26 +172,26 @@ function HomeTab({ user, coins, streak, badges, setTab, goToLearning, userClass,
       </div>
 
       {/* Stat strip */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { icon: '🔥', value: streak ?? user.streak ?? 0,  sub: 'Day Streak',   bg: 'bg-orange-50', border: 'border-orange-100', val: 'text-brand-orange' },
           { icon: '🪙', value: coins.toLocaleString(),  sub: 'Total Coins',  bg: 'bg-yellow-50', border: 'border-yellow-100', val: 'text-yellow-600'   },
           { icon: '🌳', value: `Level ${user.level}`,   sub: 'Garden Level', bg: 'bg-green-50',  border: 'border-green-100',  val: 'text-brand-green'  },
           { icon: '🏅', value: badges ?? user.badges ?? 0,  sub: 'Badges',       bg: 'bg-blue-50',   border: 'border-blue-100',   val: 'text-brand-blue'   },
         ].map((s, i) => (
-          <div key={i} className={`${s.bg} border ${s.border} rounded-2xl px-4 py-3 flex items-center gap-3`}>
-            <span className="text-3xl">{s.icon}</span>
+          <div key={i} className={`${s.bg} border ${s.border} rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3`}>
+            <span className="text-2xl sm:text-3xl">{s.icon}</span>
             <div>
-              <div className={`font-display text-xl leading-none ${s.val}`}>{s.value}</div>
-              <div className="text-xs text-gray-400 font-semibold mt-0.5">{s.sub}</div>
+              <div className={`font-display text-lg sm:text-xl leading-none ${s.val}`}>{s.value}</div>
+              <div className="text-[10px] sm:text-xs text-gray-400 font-semibold mt-0.5">{s.sub}</div>
             </div>
           </div>
         ))}
       </div>
 
       {/* Main two-column layout */}
-      <div className="flex gap-5">
-        {/* Left 60% */}
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-5">
+        {/* Left col */}
         <div className="flex-1 space-y-4 min-w-0">
           {/* Today's Mission */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
@@ -309,7 +335,7 @@ function HomeTab({ user, coins, streak, badges, setTab, goToLearning, userClass,
         </div>
 
         {/* Right — Knowledge Garden */}
-        <div className="w-52 flex-shrink-0">
+        <div className="lg:w-52 lg:flex-shrink-0">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 h-full flex flex-col">
             <h3 className="font-display text-base text-gray-700 mb-1">My Knowledge Garden</h3>
             <p className="text-xs text-gray-400 mb-4">Level {user.level} Tree</p>
@@ -407,14 +433,14 @@ function TopicsTab({ userClass, quizProgress, goToQuiz, initialSubject = 'maths'
       </div>
 
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-4 flex items-center justify-between">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 sm:px-6 py-4 flex items-center justify-between">
         <div>
-          <h3 className="font-display text-lg text-gray-700">{cfg.icon} {cfg.label} Topics</h3>
-          <p className="text-xs text-gray-400 mt-0.5">Pick any topic · Choose Simple, Medium or Complex difficulty</p>
+          <h3 className="font-display text-base sm:text-lg text-gray-700">{cfg.icon} {cfg.label} Topics</h3>
+          <p className="text-xs text-gray-400 mt-0.5 hidden sm:block">Pick any topic · Choose Simple, Medium or Complex difficulty</p>
         </div>
         <div className="text-right">
-          <div className="font-display text-2xl text-brand-orange">{completedCount}/{lessons.length}</div>
-          <div className="text-xs text-gray-400">Topics mastered</div>
+          <div className="font-display text-xl sm:text-2xl text-brand-orange">{completedCount}/{lessons.length}</div>
+          <div className="text-xs text-gray-400">Mastered</div>
         </div>
       </div>
 
@@ -425,7 +451,7 @@ function TopicsTab({ userClass, quizProgress, goToQuiz, initialSubject = 'maths'
             <span>{d.icon}</span> {d.label}
           </div>
         ))}
-        <span className="text-xs text-gray-400 ml-auto">Progress tracked per topic &amp; difficulty</span>
+        <span className="text-xs text-gray-400 ml-auto hidden sm:inline">Progress tracked per topic &amp; difficulty</span>
       </div>
 
       {/* Topic grid */}
@@ -1071,7 +1097,7 @@ export default function StudentDashboard() {
         return (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 min-h-96">
             {/* Card header — moves here from inside QuizGenerator */}
-            <div className="px-6 pt-4 pb-3 border-b border-gray-100">
+            <div className="px-3 sm:px-6 pt-4 pb-3 border-b border-gray-100">
               <div className="flex items-center gap-3">
                 {/* Back arrow (black box) */}
                 <button onClick={handleQuizBack}
@@ -1162,10 +1188,15 @@ export default function StudentDashboard() {
       <IdleWarningOverlay open={idleWarning} countdown={countdown} onStay={keepAlive} onSignOut={handleLogout} />
 
       <Sidebar tab={tab} setTab={setTab} user={{ ...user, coins }} onLogout={handleLogout} />
-      <main className="flex-1 overflow-auto min-w-0">
+      <BottomNav tab={tab} setTab={setTab} user={user} />
+      <main className="flex-1 overflow-auto min-w-0 pb-16 lg:pb-0">
         {/* Top bar */}
-        <div className="bg-white border-b border-gray-100 px-6 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm">
-          <div className="text-sm text-gray-400 font-semibold">{user.school} · Class {user.class}</div>
+        <div className="bg-white border-b border-gray-100 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+          <div className="hidden sm:block text-sm text-gray-400 font-semibold">{user.school} · Class {user.class}</div>
+          <div className="sm:hidden flex items-center gap-2">
+            <span className="text-lg">🐿️</span>
+            <span className="font-display text-sm text-brand-orange">Class {user.class}</span>
+          </div>
           <div className="flex items-center gap-3">
             <select className="px-3 py-1.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 focus:outline-none bg-white">
               <option>English</option><option>Tamil</option>
@@ -1177,7 +1208,7 @@ export default function StudentDashboard() {
             <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-base cursor-pointer">{user.avatar}</div>
           </div>
         </div>
-        <div className="p-6">{renderTab()}</div>
+        <div className="p-3 sm:p-5">{renderTab()}</div>
       </main>
     </div>
   )

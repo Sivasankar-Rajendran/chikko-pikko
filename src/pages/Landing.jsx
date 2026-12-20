@@ -309,9 +309,9 @@ export default function Landing() {
 
       {/* Hero */}
       <header className="relative pt-8 pb-4 text-center px-4">
-        <div className="flex items-center justify-center gap-8 mb-4">
+        <div className="flex items-center justify-center gap-3 sm:gap-8 mb-4">
           <div className="relative">
-            <div className="w-28 h-28 bg-gradient-to-br from-orange-300 to-yellow-300 rounded-full flex items-center justify-center text-6xl shadow-lg animate-float border-4 border-white">
+            <div className="w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-br from-orange-300 to-yellow-300 rounded-full flex items-center justify-center text-5xl sm:text-6xl shadow-lg animate-float border-4 border-white">
               🐿️
             </div>
             <div className="absolute -bottom-1 -right-1 bg-brand-orange text-white text-xs font-bold px-2 py-0.5 rounded-full shadow">
@@ -331,7 +331,7 @@ export default function Landing() {
             </p>
           </div>
           <div className="relative">
-            <div className="w-28 h-28 bg-gradient-to-br from-blue-300 to-indigo-300 rounded-full flex items-center justify-center text-6xl shadow-lg animate-float border-4 border-white" style={{ animationDelay: '1s' }}>
+            <div className="w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-br from-blue-300 to-indigo-300 rounded-full flex items-center justify-center text-5xl sm:text-6xl shadow-lg animate-float border-4 border-white" style={{ animationDelay: '1s' }}>
               🐦
             </div>
             <div className="absolute -bottom-1 -left-1 bg-brand-blue text-white text-xs font-bold px-2 py-0.5 rounded-full shadow">
@@ -340,7 +340,7 @@ export default function Landing() {
           </div>
         </div>
 
-        <div className="flex justify-center gap-4 mt-2">
+        <div className="flex justify-center gap-2 sm:gap-4 mt-2 flex-wrap px-4">
           <div className="flex items-center gap-2 bg-orange-100 text-brand-orange px-4 py-2 rounded-full font-bold text-sm border-2 border-orange-200">
             🔢 Chikko loves Maths!
           </div>
@@ -363,7 +363,7 @@ export default function Landing() {
 
         {/* Stats */}
         <div className="mt-8 bg-white rounded-3xl shadow-lg p-5 border border-gray-100">
-          <div className="grid grid-cols-4 gap-3 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             {[
               { icon: '🎓', value: '2,50,000+', label: 'Students' },
               { icon: '🏫', value: '500+',       label: 'Schools' },
