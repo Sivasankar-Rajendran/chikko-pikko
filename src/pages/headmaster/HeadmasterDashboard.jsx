@@ -901,7 +901,7 @@ export default function HeadmasterDashboard() {
           getAllStaffFS(),
           getClassAssignmentsFS(),
         ])
-        setStudents(fsStudents)
+        setStudents(fsStudents.length ? fsStudents : ALL_STUDENTS)
         setStaffList(fsStaff.length ? fsStaff : ALL_STAFF)
         setAssignments(fsAssignments || DEFAULT_CLASS_ASSIGNMENTS)
       } catch (err) {
