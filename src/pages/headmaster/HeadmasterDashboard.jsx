@@ -152,10 +152,10 @@ function AssignModal({ cls, currentTeacherId, assignments, staffList, onSave, on
 
 /* ── Student edit modal ──────────────────────────────────── */
 const CLASS_OPTIONS = Array.from({ length: 12 }, (_, i) => String(i + 1))
-const DOB_RE = /^\d{2}-\d{2}-\d{4}$/
+const DOB_RE = /^\d{2}\/\d{2}\/\d{4}$/
 function isValidDOB(dob, minYear = 2000) {
   if (!DOB_RE.test(dob)) return null
-  const [dd, mm, yyyy] = dob.split('-').map(Number)
+  const [dd, mm, yyyy] = dob.split('/').map(Number)
   if (mm < 1 || mm > 12) return 'Invalid month — must be 01 to 12'
   if (dd < 1 || dd > 31) return 'Invalid day — must be 01 to 31'
   const d = new Date(yyyy, mm - 1, dd)
@@ -190,7 +190,7 @@ function EditStudentModal({ student, onSave, onClose, existingEmis }) {
       const dobError = isValidDOB(form.dob)
       if (dobError) { setDobErr(dobError); valid = false } else setDobErr('')
     } else if (form.dob) {
-      setDobErr('Enter a valid date in DD-MM-YYYY format'); valid = false
+      setDobErr('Enter a valid date in DD/MM/YYYY format'); valid = false
     } else setDobErr('')
     if (!valid) return
     onSave({
@@ -244,11 +244,11 @@ function EditStudentModal({ student, onSave, onClose, existingEmis }) {
 
             {/* DOB */}
             <div>
-              <label className="block text-xs font-bold text-gray-500 mb-1">Date of Birth <span className="text-red-400">*</span> <span className="font-normal text-gray-400">(DD-MM-YYYY)</span></label>
+              <label className="block text-xs font-bold text-gray-500 mb-1">Date of Birth <span className="text-red-400">*</span> <span className="font-normal text-gray-400">(DD/MM/YYYY)</span></label>
               <input
                 className={inp + (dobErr ? ' border-red-400' : '')}
                 value={form.dob || ''}
-                placeholder="DD-MM-YYYY"
+                placeholder="DD/MM/YYYY"
                 maxLength={10}
                 onChange={e => { set('dob', e.target.value); setDobErr('') }} />
               {dobErr && <p className="text-red-500 text-[11px] mt-0.5 font-semibold">{dobErr}</p>}
@@ -362,7 +362,7 @@ function EditStaffModal({ staff, onSave, onClose, existingEmis }) {
       const dobErr = isValidDOB(form.dob, 1950)
       if (dobErr) errs.dob = dobErr
     } else if (form.dob) {
-      errs.dob = 'Use DD-MM-YYYY format'
+      errs.dob = 'Use DD/MM/YYYY format'
     }
     if (!form.experience || isNaN(Number(form.experience)) || Number(form.experience) < 0)
       errs.experience = 'Enter valid years'
@@ -444,10 +444,10 @@ function EditStaffModal({ staff, onSave, onClose, existingEmis }) {
 
             {/* DOB */}
             <div>
-              <label className="block text-xs font-bold text-gray-500 mb-1">DOB (DD-MM-YYYY)</label>
-              <input className={inp} value={form.dob} maxLength={10} placeholder="e.g. 15-06-1985"
+              <label className="block text-xs font-bold text-gray-500 mb-1">DOB (DD/MM/YYYY)</label>
+              <input className={inp} value={form.dob} maxLength={10} placeholder="e.g. 15/06/1985"
                 onChange={e => {
-                  let v = e.target.value.replace(/[^\d-]/g, '')
+                  let v = e.target.value.replace(/[^\d/]/g, '')
                   set('dob', v)
                 }} />
               {errors.dob && <p className="text-red-500 text-xs mt-1">{errors.dob}</p>}
@@ -1089,7 +1089,7 @@ export default function HeadmasterDashboard() {
     }
 
     // DOB column hint
-    ws.getColumn('D').note = 'Format: DD-MM-YYYY  e.g. 15-06-2012'
+    ws.getColumn('D').note = 'Format: DD/MM/YYYY  e.g. 15/06/2012'
 
     const buffer = await wb.xlsx.writeBuffer()
     const blob   = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
@@ -1108,8 +1108,8 @@ export default function HeadmasterDashboard() {
     reader.onload = evt => {
       const wb   = XLSX.read(evt.target.result, { type: 'binary', cellDates: true })
       const ws   = wb.Sheets[wb.SheetNames[0]]
-      // raw:false + dateNF forces any date-type cell to come back as DD-MM-YYYY string
-      const rows = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false, dateNF: 'DD-MM-YYYY' })
+      // raw:false + dateNF forces any date-type cell to come back as DD/MM/YYYY string
+      const rows = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false, dateNF: 'DD/MM/YYYY' })
 
       const ok = [], errors = []
       const existingEmis = new Set(students.map(s => s.emis))
@@ -1127,7 +1127,7 @@ export default function HeadmasterDashboard() {
         if (existingEmis.has(emis))          { errors.push({ rowNum, emis, name, reason: 'EMIS already exists' }); return }
         if (!name)                           { errors.push({ rowNum, emis, name: '—', reason: 'Student Name is required' }); return }
         if (!['Male','Female','Transgender'].includes(gender)) { errors.push({ rowNum, emis, name, reason: `Invalid gender${gender ? ` "${gender}"` : ''}` }); return }
-        if (!DOB_RE.test(dob))              { errors.push({ rowNum, emis, name, reason: 'DOB must be DD-MM-YYYY (e.g. 15-06-2012)' }); return }
+        if (!DOB_RE.test(dob))              { errors.push({ rowNum, emis, name, reason: 'DOB must be DD/MM/YYYY (e.g. 15/06/2012)' }); return }
         const dobErr = isValidDOB(dob)
         if (dobErr)                         { errors.push({ rowNum, emis, name, reason: dobErr }); return }
         if (!cls || isNaN(parseInt(cls)) || parseInt(cls) < 1 || parseInt(cls) > 12)

@@ -4,7 +4,7 @@ import { getAllStudentsFS, getStaffByEmisFS, getClassAssignmentsFS } from '../se
 
 const AuthContext = createContext(null)
 
-/* Parse 'DD-Mon-YYYY' (mockData) or 'DD-MM-YYYY' (upload) and compare to 'YYYY-MM-DD' (date input) */
+/* Parse 'DD-Mon-YYYY' (mockData) or 'DD/MM/YYYY' (upload) and compare to 'YYYY-MM-DD' (date input) */
 function dobMatches(stored, inputYMD) {
   if (!stored || !inputYMD) return false
   const [iy, im, id] = inputYMD.split('-').map(Number)
@@ -14,7 +14,8 @@ function dobMatches(stored, inputYMD) {
   if (m1) {
     return parseInt(m1[1]) === id && MONTHS[m1[2]] === im && parseInt(m1[3]) === iy
   }
-  const m2 = stored.match(/^(\d{2})-(\d{2})-(\d{4})$/)
+  // DD/MM/YYYY format (uploaded students/staff)
+  const m2 = stored.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
   if (m2) {
     return parseInt(m2[1]) === id && parseInt(m2[2]) === im && parseInt(m2[3]) === iy
   }
