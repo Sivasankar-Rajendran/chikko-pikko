@@ -10,8 +10,8 @@ import {
   getAllStudentsFS, getAllStaffFS, getClassAssignmentsFS,
   saveClassAssignmentsFS, saveStudentFS, updateStudentFS,
   deleteStudentFS, saveStaffFS, deleteStaffFS,
-  seedDatabase, isSeeded, deleteAllStudentsFS, deleteAllStaffFS,
-  subscribeToProgressFS,
+  deleteAllStudentsFS, deleteAllStaffFS,
+  subscribeToProgressFS, seedStudentsFS, seedStaffFS,
 } from '../../services/firestore'
 import { LESSON_MAP } from '../../data/questions'
 import IdleWarningOverlay from '../../components/IdleWarningOverlay'
@@ -889,20 +889,35 @@ export default function HeadmasterDashboard() {
     async function loadAll() {
       setDbLoading(true)
       try {
-        const seeded = await isSeeded()
-        if (!seeded) {
-          // First run — auto-seed Firestore from mockData
-          setSeeding(true)
-          await seedDatabase(DEFAULT_CLASS_ASSIGNMENTS)
-          setSeeding(false)
-        }
         const [fsStudents, fsStaff, fsAssignments] = await Promise.all([
           getAllStudentsFS(),
           getAllStaffFS(),
           getClassAssignmentsFS(),
         ])
-        setStudents(fsStudents.length ? fsStudents : ALL_STUDENTS)
-        setStaffList(fsStaff.length ? fsStaff : ALL_STAFF)
+
+        let students = fsStudents
+        let staff    = fsStaff
+
+        // Seed all 25 mock staff if Firestore has none
+        if (!staff.length) {
+          setSeeding(true)
+          await seedStaffFS(ALL_STAFF)
+          staff = ALL_STAFF
+          setSeeding(false)
+        }
+
+        // Seed mock students for any class not yet represented (match by EMIS)
+        const existingEmis       = new Set(students.map(s => s.emis))
+        const missingMockStudents = ALL_STUDENTS.filter(s => !existingEmis.has(s.emis))
+        if (missingMockStudents.length > 0) {
+          setSeeding(true)
+          await seedStudentsFS(missingMockStudents)
+          students = [...students, ...missingMockStudents]
+          setSeeding(false)
+        }
+
+        setStudents(students)
+        setStaffList(staff)
         setAssignments(fsAssignments || DEFAULT_CLASS_ASSIGNMENTS)
       } catch (err) {
         console.error('Firestore load failed, using local data', err)
@@ -1136,6 +1151,7 @@ export default function HeadmasterDashboard() {
 
       setStudents(prev => [...prev, ...ok])
       setUploadResults({ ok, errors, total: rows.length })
+      if (ok.length > 0) seedStudentsFS(ok).catch(console.error)
     }
     reader.readAsBinaryString(file)
     e.target.value = ''
@@ -1166,9 +1182,7 @@ export default function HeadmasterDashboard() {
     setDeleteStaffConfirm(null)
   }
 
-  // unique class numbers derived from actual students (e.g. '5A' → '5')
-  const uniqueClassNums = [...new Set(students.map(s => s.class.replace(/[A-Za-z]/g, '')))]
-    .sort((a, b) => parseInt(a) - parseInt(b))
+  const uniqueClassNums = Array.from({ length: 12 }, (_, i) => String(i + 1))
 
   // sections available for the currently selected class
   const availableSections = [...new Set(
