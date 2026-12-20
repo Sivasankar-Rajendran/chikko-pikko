@@ -152,6 +152,16 @@ function AssignModal({ cls, currentTeacherId, assignments, staffList, onSave, on
 
 /* ── Student edit modal ──────────────────────────────────── */
 const CLASS_OPTIONS = Array.from({ length: 12 }, (_, i) => String(i + 1))
+const MONTHS_SHORT = { Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12' }
+function formatDOB(dob) {
+  if (!dob) return '—'
+  const m1 = dob.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/)  // DD-Mon-YYYY
+  if (m1) return m1[1].padStart(2,'0') + '/' + (MONTHS_SHORT[m1[2]] || '??') + '/' + m1[3]
+  const m2 = dob.match(/^(\d{2})-(\d{2})-(\d{4})$/)           // DD-MM-YYYY (legacy)
+  if (m2) return m2[1] + '/' + m2[2] + '/' + m2[3]
+  return dob                                                    // already DD/MM/YYYY
+}
+
 const DOB_RE = /^\d{2}\/\d{2}\/\d{4}$/
 function isValidDOB(dob, minYear = 2000) {
   if (!DOB_RE.test(dob)) return null
@@ -1676,7 +1686,7 @@ export default function HeadmasterDashboard() {
                       {s.section || '—'}
                     </div>
 
-                    <div className="text-xs text-gray-500">{s.dob}</div>
+                    <div className="text-xs text-gray-500">{formatDOB(s.dob)}</div>
                     <div className="text-xs font-semibold text-gray-600">{s.bloodGroup || '—'}</div>
                     <div className="text-xs text-gray-600 pr-4">{s.fatherName || '—'}</div>
                     <div className="text-xs text-gray-600 pr-4">{s.motherName || '—'}</div>
