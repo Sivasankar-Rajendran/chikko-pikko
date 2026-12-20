@@ -562,6 +562,22 @@ export default function QuizGenerator({
 
   const classLessons = LESSON_MAP[userClass] || {}
 
+  function shuffle(arr) {
+    const a = [...arr]
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]]
+    }
+    return a
+  }
+
+  function shufflePool(pool) {
+    return shuffle(pool).map(q => ({
+      ...q,
+      options: q.options ? shuffle(q.options) : q.options,
+    }))
+  }
+
   /* ─ Kick off a difficulty ─────────────────────────────────────── */
   function launchDiff(d) {
     const status = getDiffStatus(userClass, subject, lesson, d)
@@ -571,7 +587,7 @@ export default function QuizGenerator({
     const failed = getFailedIds(userClass, subject, lesson, d)
     // unlocked + has saved failedIds → retry mode; otherwise full
     const mode   = (status === 'unlocked' && failed.length > 0) ? 'retry' : 'full'
-    const pool   = mode === 'retry' ? all.filter(q => failed.includes(q.id)) : all
+    const pool   = shufflePool(mode === 'retry' ? all.filter(q => failed.includes(q.id)) : all)
 
     answersRef.current = {}
     setAnsDisplay({})
@@ -681,7 +697,7 @@ export default function QuizGenerator({
   function continueRetry() {
     const all  = getQuestions(userClass, subject, lesson, diff)
     const ids  = resultInfo.failedIds   // freshly computed in processResults
-    const pool = all.filter(q => ids.includes(q.id))
+    const pool = shufflePool(all.filter(q => ids.includes(q.id)))
 
     answersRef.current = {}
     setAnsDisplay({})
