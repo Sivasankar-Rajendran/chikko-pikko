@@ -11,14 +11,17 @@ export async function getAllStudentsFS() {
 }
 
 export async function getStudentsByClassFS(classLabel) {
-  let q
-  if (classLabel === '5A') {
-    q = query(collection(db, 'students'), where('class', '==', '5'), where('section', '==', 'A'))
-  } else if (classLabel === '5B') {
-    q = query(collection(db, 'students'), where('class', '==', '5'), where('section', '==', 'B'))
-  } else {
-    q = query(collection(db, 'students'), where('class', '==', classLabel))
+  const sectionMatch = classLabel.match(/^(\d+)([AB])$/)
+  if (sectionMatch) {
+    const q = query(
+      collection(db, 'students'),
+      where('class', '==', sectionMatch[1]),
+      where('section', '==', sectionMatch[2])
+    )
+    const snap = await getDocs(q)
+    return snap.docs.map(d => d.data())
   }
+  const q = query(collection(db, 'students'), where('class', '==', classLabel))
   const snap = await getDocs(q)
   return snap.docs.map(d => d.data())
 }
