@@ -48,7 +48,7 @@ export const LESSON_MAP = {
   },
   10: {
     maths: ['Real Numbers', 'Quadratic Equations'],
-    english: ['Advanced Grammar', 'Letter Writing'],
+    english: ['Synonyms', 'Antonyms', 'Singular-Plural', 'Prefix-Suffix', 'Abbreviations', 'Phrasal Verb/Idioms', 'Compound Words', 'Prepositions', 'Tense', 'Linkers/Conjunctions'],
   },
   11: {
     maths:    ['Sets & Functions', 'Trigonometry'],
