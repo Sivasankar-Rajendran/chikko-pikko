@@ -867,6 +867,34 @@ export default function QuizGenerator({
   /* ══════════════════════════════════════════════════════
      QUIZ SCREEN
   ══════════════════════════════════════════════════════ */
+
+  function renderQuestionText(text, highlight) {
+    // Style blank markers (___) in a distinct colour
+    const withBlanks = (str) => str.split(/(_+)/).map((part, i) =>
+      /^_+$/.test(part)
+        ? <span key={i} style={{borderBottom:'2px solid #4f86c6',color:'#1565c0',fontWeight:700,letterSpacing:1}}>{part}</span>
+        : part
+    )
+
+    if (!highlight) return withBlanks(text)
+
+    // Split text at the highlight word (case-insensitive, whole-word)
+    const esc = highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const parts = text.split(new RegExp(`(${esc})`, 'i'))
+    return parts.map((part, i) =>
+      part.toLowerCase() === highlight.toLowerCase()
+        ? <span key={i} style={{
+            background:'#FFF3CD',
+            borderBottom:'2.5px solid #F0A500',
+            borderRadius:'3px',
+            padding:'0 3px',
+            fontWeight:700,
+            color:'#5d4037'
+          }}>{part}</span>
+        : withBlanks(part)
+    )
+  }
+
   if (phase === 'quiz') {
     const q         = questions[current]
     const dm        = DIFF_META.find(d => d.key === diff)
@@ -902,7 +930,7 @@ export default function QuizGenerator({
                 ? q.question.includes('→')
                   ? 'வேதி சமன்பாட்டில் வெற்றிடங்களை நிரப்பவும்:'
                   : 'வெற்றிடத்தை சரியான வார்த்தையால் நிரப்பவும்:'
-                : q.question}
+                : renderQuestionText(q.question, q.highlight)}
             </p>
           </div>
         </div>
