@@ -898,16 +898,18 @@ export default function HeadmasterDashboard() {
         let students = fsStudents
         let staff    = fsStaff
 
-        // Seed all 25 mock staff if Firestore has none
-        if (!staff.length) {
+        // Seed any mock staff not yet in Firestore (match by EMIS)
+        const existingStaffEmis  = new Set(staff.map(s => s.emis))
+        const missingMockStaff   = ALL_STAFF.filter(s => !existingStaffEmis.has(s.emis))
+        if (missingMockStaff.length > 0) {
           setSeeding(true)
-          await seedStaffFS(ALL_STAFF)
-          staff = ALL_STAFF
+          await seedStaffFS(missingMockStaff)
+          staff = [...staff, ...missingMockStaff]
           setSeeding(false)
         }
 
         // Seed mock students for any class not yet represented (match by EMIS)
-        const existingEmis       = new Set(students.map(s => s.emis))
+        const existingEmis        = new Set(students.map(s => s.emis))
         const missingMockStudents = ALL_STUDENTS.filter(s => !existingEmis.has(s.emis))
         if (missingMockStudents.length > 0) {
           setSeeding(true)
@@ -916,9 +918,13 @@ export default function HeadmasterDashboard() {
           setSeeding(false)
         }
 
+        // Seed default assignments if none saved yet
+        const assignments = fsAssignments || DEFAULT_CLASS_ASSIGNMENTS
+        if (!fsAssignments) await saveClassAssignmentsFS(DEFAULT_CLASS_ASSIGNMENTS)
+
         setStudents(students)
         setStaffList(staff)
-        setAssignments(fsAssignments || DEFAULT_CLASS_ASSIGNMENTS)
+        setAssignments(assignments)
       } catch (err) {
         console.error('Firestore load failed, using local data', err)
         setStudents(ALL_STUDENTS)
