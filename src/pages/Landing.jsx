@@ -2,6 +2,22 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
+// Convert DD/MM/YYYY text input → YYYY-MM-DD for dobMatches
+function dobToYMD(dob) {
+  const parts = dob.split('/')
+  if (parts.length !== 3) return ''
+  const [dd, mm, yyyy] = parts
+  return `${yyyy}-${mm.padStart(2,'0')}-${dd.padStart(2,'0')}`
+}
+
+// Auto-insert slashes as user types: 2 → 2/, 23 → 23/, 2306 → 23/06/
+function formatDobInput(raw) {
+  const digits = raw.replace(/\D/g, '').slice(0, 8)
+  if (digits.length <= 2) return digits
+  if (digits.length <= 4) return digits.slice(0,2) + '/' + digits.slice(2)
+  return digits.slice(0,2) + '/' + digits.slice(2,4) + '/' + digits.slice(4)
+}
+
 function Spinner() {
   return (
     <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
@@ -91,10 +107,10 @@ function TeacherLoginModal({ portal, onClose }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!emis.trim()) { setError('Please enter your Staff EMIS number.'); return }
-    if (!dob)         { setError('Please select your date of birth.'); return }
+    if (dob.length < 10) { setError('Please enter your date of birth (DD/MM/YYYY).'); return }
     setLoading(true)
     setError('')
-    const result = await loginStaff(emis.trim(), dob)
+    const result = await loginStaff(emis.trim(), dobToYMD(dob))
     if (result.success) {
       navigate('/teacher')
     } else {
@@ -130,14 +146,19 @@ function TeacherLoginModal({ portal, onClose }) {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-1.5">Date of Birth</label>
+            <label className="block text-sm font-bold text-gray-700 mb-1.5">
+              Date of Birth
+              <span className="ml-2 text-[10px] font-semibold text-gray-400 normal-case">(DD/MM/YYYY)</span>
+            </label>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg">🎂</span>
               <input
-                type="date"
+                type="text"
+                inputMode="numeric"
                 value={dob}
-                onChange={e => { setDob(e.target.value); setError('') }}
-                max={new Date().toISOString().split('T')[0]}
+                onChange={e => { setDob(formatDobInput(e.target.value)); setError('') }}
+                placeholder="DD/MM/YYYY"
+                maxLength={10}
                 className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-gray-200 focus:outline-none focus:border-green-400 font-semibold text-gray-700"
               />
             </div>
@@ -147,7 +168,7 @@ function TeacherLoginModal({ portal, onClose }) {
               <span className="flex-shrink-0">⚠️</span><span>{error}</span>
             </div>
           )}
-          <button type="submit" disabled={loading || !emis || !dob}
+          <button type="submit" disabled={loading || !emis || dob.length < 10}
             className={`w-full py-3 rounded-2xl text-white font-bold text-lg ${portal.btnColor} hover:opacity-90 transition-all hover:scale-105 active:scale-95 shadow-lg disabled:opacity-50 disabled:scale-100`}>
             {loading ? <span className="flex items-center justify-center gap-2"><Spinner/>Checking...</span> : `Login as ${portal.label}`}
           </button>
@@ -392,10 +413,10 @@ function StudentLoginForm() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!emis.trim()) { setError('Please enter your EMIS number.'); return }
-    if (!dob)         { setError('Please select your date of birth.'); return }
+    if (dob.length < 10) { setError('Please enter your date of birth (DD/MM/YYYY).'); return }
     setLoading(true)
     setError('')
-    const result = await loginStudent(emis.trim(), dob)
+    const result = await loginStudent(emis.trim(), dobToYMD(dob))
     if (result.success) {
       navigate('/student')
     } else {
@@ -433,14 +454,17 @@ function StudentLoginForm() {
       <div>
         <label className="block text-sm font-bold text-gray-700 mb-1.5">
           Date of Birth
+          <span className="ml-2 text-[10px] font-semibold text-gray-400 normal-case">(DD/MM/YYYY)</span>
         </label>
         <div className="relative">
           <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg">🎂</span>
           <input
-            type="date"
+            type="text"
+            inputMode="numeric"
             value={dob}
-            onChange={e => { setDob(e.target.value); setError('') }}
-            max={new Date().toISOString().split('T')[0]}
+            onChange={e => { setDob(formatDobInput(e.target.value)); setError('') }}
+            placeholder="DD/MM/YYYY"
+            maxLength={10}
             className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-gray-200 focus:outline-none focus:border-orange-400 font-semibold text-gray-700"
           />
         </div>
@@ -453,7 +477,7 @@ function StudentLoginForm() {
         </div>
       )}
 
-      <button type="submit" disabled={loading || !emis || !dob}
+      <button type="submit" disabled={loading || !emis || dob.length < 10}
         className="w-full py-3.5 rounded-2xl text-white font-bold text-lg bg-brand-orange hover:opacity-90 transition-all hover:scale-105 active:scale-95 shadow-lg disabled:opacity-50 disabled:scale-100">
         {loading ? (
           <span className="flex items-center justify-center gap-2">
