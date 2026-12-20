@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { GAMES, STORE_ITEMS, ASSIGNMENTS, BADGES } from '../../data/mockData'
-import { LESSON_MAP } from '../../data/questions/index'
+import { LESSON_MAP, getQuestions } from '../../data/questions/index'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import QuizGenerator from '../../components/quiz/QuizGenerator'
 import IdleWarningOverlay from '../../components/IdleWarningOverlay'
@@ -72,6 +72,8 @@ function Ring({ value, color, size = 80, strokeWidth = 7 }) {
 
 /* ── Sidebar ─────────────────────────────────────────────────────────────── */
 function Sidebar({ tab, setTab, user, onLogout }) {
+  const userClassNum = parseInt((user.class || '5').toString().replace(/\D/g, '')) || 5
+  const isUpperClass = userClassNum >= 9
   return (
     <aside className="w-56 bg-white border-r border-gray-100 flex flex-col shadow-sm min-h-screen flex-shrink-0">
       {/* Logo */}
@@ -87,7 +89,10 @@ function Sidebar({ tab, setTab, user, onLogout }) {
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto">
-        {NAV_ITEMS.map(item => (
+        {NAV_ITEMS.map(item => {
+          const label = (item.tab === 'Islands' && isUpperClass) ? 'My Topics' : item.label
+          const icon  = (item.tab === 'Islands' && isUpperClass) ? '📋' : item.icon
+          return (
           <button
             key={item.tab}
             onClick={() => setTab(item.tab)}
@@ -97,10 +102,10 @@ function Sidebar({ tab, setTab, user, onLogout }) {
                 : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
             }`}
           >
-            <span className="text-base w-5 text-center">{item.icon}</span>
-            <span>{item.label}</span>
+            <span className="text-base w-5 text-center">{icon}</span>
+            <span>{label}</span>
           </button>
-        ))}
+        )})}
       </nav>
 
       {/* User + logout */}
@@ -359,6 +364,141 @@ function HomeTab({ user, coins, streak, badges, setTab, goToLearning, userClass,
             <div className="text-xs text-green-500">Every step counts.</div>
           </div>
         </div>
+      </div>
+    </div>
+  )
+}
+
+/* ── Topics Tab (classes 9–12) ───────────────────────────────────────────── */
+const TOPIC_DIFF_INFO = [
+  { key: 'easy',   label: 'Simple',  icon: '🌱', col: '#28B463' },
+  { key: 'medium', label: 'Medium',  icon: '⚡', col: '#F0A500' },
+  { key: 'hard',   label: 'Complex', icon: '🔥', col: '#E53935' },
+]
+
+function TopicsTab({ userClass, quizProgress, goToQuiz, initialSubject = 'maths' }) {
+  const { getProgressPct, getDiffStatus, getAnsweredCount } = quizProgress
+  const subjects = Object.keys(LESSON_MAP[userClass] || { maths: [], english: [] })
+  const defaultSubject = subjects.find(s => s === initialSubject.toLowerCase()) || subjects[0] || 'maths'
+  const [subKey, setSubKey] = useState(defaultSubject)
+
+  const cfg     = SUBJECT_CONFIG[subKey] || SUBJECT_CONFIG.maths
+  const lessons = LESSON_MAP[userClass]?.[subKey] || []
+
+  const completedCount = lessons.filter(l => getProgressPct(userClass, subKey, l) === 100).length
+
+  return (
+    <div className="space-y-4">
+
+      {/* Subject toggle */}
+      <div className="flex gap-2 flex-wrap">
+        {subjects.map(s => {
+          const sc = SUBJECT_CONFIG[s] || { label: s, icon: '📚', cols: ['#555'] }
+          return (
+            <button key={s} onClick={() => setSubKey(s)}
+              className={`px-4 py-2 rounded-2xl font-bold text-sm transition-all ${
+                subKey === s ? 'text-white shadow-lg' : 'bg-white text-gray-600 border-2 border-gray-200 hover:border-gray-300'
+              }`}
+              style={subKey === s ? { background: sc.cols[0] } : {}}>
+              {sc.icon} {sc.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Header */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 className="font-display text-lg text-gray-700">{cfg.icon} {cfg.label} Topics</h3>
+          <p className="text-xs text-gray-400 mt-0.5">Pick any topic · Choose Simple, Medium or Complex difficulty</p>
+        </div>
+        <div className="text-right">
+          <div className="font-display text-2xl text-brand-orange">{completedCount}/{lessons.length}</div>
+          <div className="text-xs text-gray-400">Topics mastered</div>
+        </div>
+      </div>
+
+      {/* Difficulty legend */}
+      <div className="flex gap-4 flex-wrap px-1">
+        {TOPIC_DIFF_INFO.map(d => (
+          <div key={d.key} className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: d.col }}>
+            <span>{d.icon}</span> {d.label}
+          </div>
+        ))}
+        <span className="text-xs text-gray-400 ml-auto">Progress tracked per topic &amp; difficulty</span>
+      </div>
+
+      {/* Topic grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {lessons.map((topic, idx) => {
+          const overallPct = getProgressPct(userClass, subKey, topic)
+          const icon = LESSON_ICONS[topic] || cfg.icon || '📚'
+          const colBase = cfg.cols[idx % cfg.cols.length]
+
+          return (
+            <div key={topic}
+              className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col">
+
+              {/* Topic header */}
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
+                  style={{ background: colBase + '22' }}>
+                  {icon}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-bold text-gray-800 text-sm truncate">{topic}</div>
+                  <div className="text-xs text-gray-400 mt-0.5">{overallPct}% complete</div>
+                </div>
+                {overallPct === 100 && <span className="text-xl">🏆</span>}
+              </div>
+
+              {/* Per-difficulty progress rows */}
+              <div className="space-y-2 mb-3">
+                {TOPIC_DIFF_INFO.map(d => {
+                  const status   = getDiffStatus(userClass, subKey, topic, d.key)
+                  const answered = getAnsweredCount(userClass, subKey, topic, d.key)
+                  const total    = getQuestions(userClass, subKey, topic, d.key).length
+                  const barPct   = status === 'completed' ? 100
+                    : total > 0 ? Math.min(100, Math.round((answered / total) * 100))
+                    : 0
+                  return (
+                    <div key={d.key} className="flex items-center gap-2">
+                      <span className="text-sm w-4">{d.icon}</span>
+                      <span className="text-xs font-semibold text-gray-600 w-16">{d.label}</span>
+                      <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                        <div className="h-1.5 rounded-full transition-all"
+                          style={{ width: `${barPct}%`, background: d.col, opacity: status === 'locked' ? 0.3 : 1 }} />
+                      </div>
+                      <div className="text-[11px] font-bold w-16 text-right tabular-nums" style={{ color: d.col }}>
+                        {status === 'locked'
+                          ? '🔒'
+                          : status === 'completed'
+                          ? `✅ ${total}/${total}`
+                          : answered > 0
+                          ? `${answered}/${total} done`
+                          : `${total} Qs`}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {/* Overall bar */}
+              <div className="h-2 bg-gray-100 rounded-full overflow-hidden mb-3">
+                <div className="h-2 rounded-full transition-all duration-700"
+                  style={{ width: `${overallPct}%`, background: colBase }} />
+              </div>
+
+              {/* CTA */}
+              <button
+                onClick={() => goToQuiz(subKey, topic)}
+                className="mt-auto w-full py-2.5 rounded-xl text-white font-bold text-sm shadow hover:scale-[1.02] transition-all"
+                style={{ background: colBase }}>
+                {overallPct === 100 ? '🔁 Review' : overallPct > 0 ? '▶ Continue' : '▶ Start'}
+              </button>
+            </div>
+          )
+        })}
       </div>
     </div>
   )
@@ -907,10 +1047,11 @@ export default function StudentDashboard() {
         <HomeTab user={user} coins={coins} streak={streak} badges={badges} setTab={setTab} goToLearning={goToLearning}
           userClass={userClassNum} getProgressPct={quizProgress.getProgressPct} />
       )
-      case 'Islands':     return (
-        <IslandsTab key={islandsKey} userClass={userClassNum} quizProgress={quizProgress}
-          goToQuiz={goToQuiz} initialSubject={islandsSubject} />
-      )
+      case 'Islands':     return userClassNum >= 9
+        ? <TopicsTab key={islandsKey} userClass={userClassNum} quizProgress={quizProgress}
+            goToQuiz={goToQuiz} initialSubject={islandsSubject} />
+        : <IslandsTab key={islandsKey} userClass={userClassNum} quizProgress={quizProgress}
+            goToQuiz={goToQuiz} initialSubject={islandsSubject} />
       case 'Assignments': return <AssignmentsTab />
       case 'Quiz': {
         const DIFF_COLORS = { easy: '#28B463', medium: '#F0A500', hard: '#E53935' }

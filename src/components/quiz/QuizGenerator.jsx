@@ -500,7 +500,7 @@ export default function QuizGenerator({
   onCoinsEarned  = null,  // (amount: number) => void — 0 for retry, >0 for first-try correct answers
   backFnRef      = null,
 }) {
-  const { getDiffStatus, getFailedIds, getProgressPct, setDiffState, completeDiff } = quizProgress
+  const { getDiffStatus, getFailedIds, getProgressPct, setDiffState, completeDiff, incrementAnswered } = quizProgress
 
   /* ─ Selection state ─────────────────────────────────────── */
   const [subject, setSubject] = useState(initialSubject)
@@ -594,6 +594,7 @@ export default function QuizGenerator({
     setShowFb(true)
     answersRef.current[questions[current].id] = opt
     setAnsDisplay({ ...answersRef.current })
+    incrementAnswered?.(userClass, subject, lesson, diff)
     if (opt === questions[current].answer) {
       playCorrect()
       // Award +10 immediately for each correct answer — only first try, never replays

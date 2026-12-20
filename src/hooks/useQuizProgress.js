@@ -240,9 +240,24 @@ export function useQuizProgress(userId, initialCoins = 0) {
     })
   }, [userId, pushToFirestore])
 
+  const getAnsweredCount = useCallback((cls, subj, les, d) =>
+    getLesson(cls, subj, les)[d]?.answered || 0
+  , [getLesson])
+
+  const incrementAnswered = useCallback((cls, subj, les, d) => {
+    setData(prev => {
+      const k   = lk(cls, subj, les)
+      const cur = prev[k] || defaultLesson()
+      const next = { ...prev, [k]: { ...cur, [d]: { ...cur[d], answered: (cur[d]?.answered || 0) + 1 } } }
+      persist(next, userId)
+      return next
+    })
+  }, [userId])
+
   return {
     getLesson, getDiffStatus, getFailedIds, getProgressPct,
     setDiffState, completeDiff, resetLesson,
+    getAnsweredCount, incrementAnswered,
     coins, addCoins, spendCoins,
     streak, badges, markDayActivity,
   }
