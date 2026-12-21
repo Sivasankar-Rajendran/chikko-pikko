@@ -1065,7 +1065,7 @@ export default function QuizGenerator({
             <div className="bg-yellow-50 border border-yellow-300 rounded-2xl px-4 py-3 mt-3 flex items-center justify-center gap-2">
               <span className="text-lg">🪙</span>
               <span className="font-bold text-yellow-600">+{perAnswerCoins} Coins Added</span>
-              <span className="text-xs text-yellow-500">({sc} correct × 10, added as you answered)</span>
+              <span className="text-xs text-yellow-500">(streak coins, added as you answered)</span>
             </div>
           ) : (
             <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 mt-3 text-center">
@@ -1112,7 +1112,7 @@ export default function QuizGenerator({
             <div className="bg-yellow-50 border border-yellow-300 rounded-2xl px-4 py-3 mt-3 flex items-center justify-center gap-2">
               <span className="text-lg">🪙</span>
               <span className="font-bold text-yellow-600">+{perAnswerCoins} Coins Added</span>
-              <span className="text-xs text-yellow-500">({sc} correct × 10, added as you answered)</span>
+              <span className="text-xs text-yellow-500">(streak coins, added as you answered)</span>
             </div>
           )}
         </div>
@@ -1219,35 +1219,16 @@ export default function QuizGenerator({
             )}
 
             {/* Coin reward */}
-            {coinsEarned > 0 ? (
-              <div className={`rounded-2xl px-4 py-3 mt-3 border-2 ${
-                lessonMastery ? 'bg-amber-50 border-amber-400' : 'bg-yellow-50 border-yellow-400'
-              }`}>
-                {lessonMastery ? (
-                  <>
-                    <p className="text-xs text-amber-700 font-bold text-center mb-2">🏆 Lesson Mastered! Perfect All Three!</p>
-                    <div className="flex items-center justify-center gap-1.5 flex-wrap text-sm font-bold text-amber-600">
-                      <span>+{perAnswerCoins} in-quiz</span>
-                      <span className="text-amber-400">+</span>
-                      <span>30 perfect</span>
-                      <span className="text-amber-400">+</span>
-                      <span>50 mastery</span>
-                      <span className="text-amber-400">=</span>
-                      <span className="font-display text-2xl">🪙 +{coinsEarned}</span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-xs text-yellow-700 font-bold text-center mb-2">🌟 Perfect First Try Bonus!</p>
-                    <div className="flex items-center justify-center gap-2 flex-wrap">
-                      <span className="text-sm font-bold text-yellow-600">+{perAnswerCoins} in-quiz</span>
-                      <span className="text-yellow-400 font-bold">+</span>
-                      <span className="text-sm font-bold text-yellow-600">30 Bonus</span>
-                      <span className="text-yellow-400 font-bold">=</span>
-                      <span className="font-display text-2xl text-yellow-600">🪙 +{coinsEarned}</span>
-                    </div>
-                  </>
-                )}
+            {bonusCoins > 0 ? (
+              <div className="rounded-2xl px-4 py-3 mt-3 border-2 bg-yellow-50 border-yellow-400">
+                <p className="text-xs text-yellow-700 font-bold text-center mb-2">🌟 Perfect Score Bonus!</p>
+                <div className="flex items-center justify-center gap-2 flex-wrap">
+                  <span className="text-sm font-bold text-yellow-600">+{perAnswerCoins} streak</span>
+                  <span className="text-yellow-400 font-bold">+</span>
+                  <span className="text-sm font-bold text-yellow-600">+{bonusCoins} perfect bonus</span>
+                  <span className="text-yellow-400 font-bold">=</span>
+                  <span className="font-display text-2xl text-yellow-600">🪙 +{coinsEarned}</span>
+                </div>
               </div>
             ) : (
               <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 mt-3 text-center">
