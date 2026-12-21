@@ -518,8 +518,10 @@ export default function QuizGenerator({
   const [resultInfo, setResultInfo] = useState(null)
 
   // Ref for answers to avoid stale-closure issues
-  const answersRef   = useRef({})
+  const answersRef        = useRef({})
   const [ansDisplay, setAnsDisplay] = useState({})  // drives renders
+  const streakCoinsRef    = useRef(0)   // consecutive correct streak within this quiz
+  const perAnswerTotalRef = useRef(0)   // total streak coins earned this quiz session
 
   const audioCtxRef = useRef(null)
 
@@ -590,6 +592,8 @@ export default function QuizGenerator({
     const pool   = shufflePool(mode === 'retry' ? all.filter(q => failed.includes(q.id)) : all)
 
     answersRef.current = {}
+    streakCoinsRef.current = 0
+    perAnswerTotalRef.current = 0
     setAnsDisplay({})
     setDiff(d)
     setIsReplay(status === 'completed')   // replay = already completed, no coins
@@ -613,10 +617,15 @@ export default function QuizGenerator({
     incrementAnswered?.(userClass, subject, lesson, diff)
     if (opt === questions[current].answer) {
       playCorrect()
-      // Award +10 immediately for each correct answer — only first try, never replays
-      if (quizMode === 'full' && !isReplay) onCoinsEarned?.(10)
+      if (quizMode === 'full' && !isReplay) {
+        streakCoinsRef.current += 1
+        const earned = streakCoinsRef.current * 10
+        perAnswerTotalRef.current += earned
+        onCoinsEarned?.(earned)
+      }
     } else {
       playWrong()
+      streakCoinsRef.current = 0
     }
   }
 
@@ -668,26 +677,20 @@ export default function QuizGenerator({
       }
     }
 
-    // Per-answer +10 coins already given in handleAnswer (first try, non-replay only)
-    // Here we only award the end-of-quiz bonus coins
+    const DIFF_BONUS = { easy: 100, medium: 200, hard: 300 }
     let bonusCoins = 0
-    let lessonMastery = false
     if (quizMode === 'full' && !isReplay && failedIds.length === 0) {
-      bonusCoins += 30  // perfect: all correct first try
-      if (getProgressPct(userClass, subject, lesson) === 100) {
-        bonusCoins += 50  // lesson mastery: all 3 difficulties now done
-        lessonMastery = true
-      }
+      bonusCoins = DIFF_BONUS[diff] || 0
     }
     if (bonusCoins > 0) onCoinsEarned?.(bonusCoins)
     onHeaderChange?.(null)
-    const perAnswerCoins = (quizMode === 'full' && !isReplay) ? sc * 10 : 0
+    const perAnswerCoins = perAnswerTotalRef.current
     setResultInfo({
       type, sc, total, pct, failedIds, failedCount: failedIds.length,
       perAnswerCoins,
       bonusCoins,
       coinsEarned: perAnswerCoins + bonusCoins,
-      lessonMastery,
+      lessonMastery: false,
       isReplayResult: isReplay,
     })
     setPhase('result')

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { WEEKLY_ACTIVITY, WEAKEST_TOPICS, ASSIGNMENTS, DEFAULT_CLASS_ASSIGNMENTS, ALL_STUDENTS } from '../../data/mockData'
 import { LESSON_MAP } from '../../data/questions/index'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts'
-import { getAllStudentsFS, getClassAssignmentsFS, subscribeToProgressFS, subscribeToStudentProgressFS } from '../../services/firestore'
+import { getAllStudentsFS, getClassAssignmentsFS, subscribeToProgressFS, subscribeToStudentProgressFS, resetAllCoinsFS } from '../../services/firestore'
 import IdleWarningOverlay from '../../components/IdleWarningOverlay'
 import { useIdleAutoSignout } from '../../hooks/useIdleAutoSignout'
 
@@ -910,6 +910,48 @@ function AssignmentsTab() {
 }
 
 /* ── Reports Tab ─────────────────────────────────────────────────────────── */
+function SettingsTab() {
+  const [resetting, setResetting] = React.useState(false)
+  const [resetDone, setResetDone] = React.useState(null)
+
+  async function handleResetCoins() {
+    if (!window.confirm('Reset ALL student coin balances to 0 in Firestore?\nThis cannot be undone.')) return
+    setResetting(true)
+    setResetDone(null)
+    try {
+      const count = await resetAllCoinsFS()
+      setResetDone(`Done — reset coins for ${count} student record(s).`)
+    } catch (e) {
+      setResetDone('Error: ' + e.message)
+    } finally {
+      setResetting(false)
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-gradient-to-r from-gray-600 to-gray-800 rounded-2xl p-5 text-white">
+        <h2 className="font-display text-xl">⚙️ Settings</h2>
+        <p className="text-gray-300 text-sm mt-1">Admin actions for the app</p>
+      </div>
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
+        <h3 className="font-display text-sm text-gray-700">Scoring Reset</h3>
+        <p className="text-xs text-gray-500">
+          Use this after a scoring system change to clear accumulated coins for all students.
+          This resets only the coin balance — quiz progress (completed levels) is not affected.
+        </p>
+        <button
+          onClick={handleResetCoins}
+          disabled={resetting}
+          className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold disabled:opacity-50 transition-colors">
+          {resetting ? 'Resetting…' : 'Reset All Student Coins to 0'}
+        </button>
+        {resetDone && <p className="text-xs font-semibold text-green-600">{resetDone}</p>}
+      </div>
+    </div>
+  )
+}
+
 function ReportsTab() {
   return (
     <div className="space-y-5">
@@ -1008,6 +1050,7 @@ export default function TeacherDashboard() {
       case 'Students':    return <StudentsTab students={classStudents} userClass={parseInt(selectedClass.split('|')[0]) || 1} allProgress={allProgress} />
       case 'Assignments': return <AssignmentsTab />
       case 'Reports':     return <ReportsTab />
+      case 'Settings':    return <SettingsTab />
       default:            return <DashboardTab students={classStudents} allProgress={allProgress} userClass={parseInt(selectedClass.split('|')[0]) || 1} />
     }
   }

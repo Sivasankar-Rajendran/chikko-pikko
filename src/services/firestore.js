@@ -117,6 +117,17 @@ export async function saveProgressFS(studentId, data) {
   await setDoc(doc(db, 'progress', studentId), data)
 }
 
+export async function resetAllCoinsFS() {
+  const snap = await getDocs(collection(db, 'progress'))
+  if (snap.empty) return 0
+  for (let i = 0; i < snap.docs.length; i += 500) {
+    const batch = writeBatch(db)
+    snap.docs.slice(i, i + 500).forEach(d => batch.update(d.ref, { __coins: 0 }))
+    await batch.commit()
+  }
+  return snap.docs.length
+}
+
 /* One read for all students — use in teacher view instead of N individual reads */
 export async function getAllProgressFS() {
   const snap = await getDocs(collection(db, 'progress'))
